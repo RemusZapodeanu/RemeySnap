@@ -1,14 +1,14 @@
 # RemeySnap
 
-**The blazing-fast, ultra-lightweight alternative to the Windows Snipping Tool.**
+**The Windows Snipping Tool kept lagging on me, so I made a lightweight upgrade.**
 
-RemeySnap is a hyper-optimized, native C++ / Win32 screenshot tool for Windows 10 (2004+) and 11, engineered to do one thing exceptionally well: grab any region of your screen *instantly*, even when your CPU is maxed out.
+It was slowest exactly when my CPU was busy and I needed a quick screenshot. RemeySnap is what I use instead: a blazing-fast, ultra-lightweight, native C++ / Win32 tool engineered to do one thing exceptionally well: grab any region of your screen *instantly*, even when your CPU is maxed out.
 
 **[Download the latest release](https://github.com/RemusZapodeanu/RemeySnap/releases/latest)**
 
-## Why switch from the Snipping Tool?
+## Why it's an upgrade
 
-- **Instant response.** The screens dim in 8-25 ms, and the frozen frame is typically ready in 85-170 ms, idle or under heavy CPU load.
+- **Instant response.** The screens typically dim in 8-25 ms, and the frozen frame is typically ready in 85-170 ms, idle or under heavy CPU load.
 - **Featherweight footprint.** About 4 MB of private memory while resident. The Snipping Tool used about 119 MB while open on the same PC.
 - **Tiny, dependency-free binary.** One ~255 KB exe. No runtime, no installer, no Store, no bloat.
 - **Zero idle overhead.** 0% CPU while it waits in the tray.
@@ -19,17 +19,21 @@ RemeySnap is a hyper-optimized, native C++ / Win32 screenshot tool for Windows 1
 
 Figures measured on the author's PC (Ryzen 9 9950X, three monitors); yours will vary.
 
+## What it does not do
+
+It takes a region to the clipboard, and that is all. No editor or annotations, no window mode or delay timer, no text recognition, no video, and it does not save files. If you need those, keep the Snipping Tool.
+
 ## Usage
 
 - **Ctrl+Alt+S** dims the screens, drag to select, release to copy to the clipboard.
 - **Esc** or right click cancels.
 - The tray menu toggles start with Windows.
 
-The interface is in Romanian.
+The interface is in Romanian. On keyboard layouts where AltGr+S types a letter (Romanian Programmers types ș), the shortcut takes that key over.
 
 ## Build
 
-Needs the Visual Studio C++ tools and a Windows SDK.
+64-bit Windows 10 (2004+) or 11. Needs the Visual Studio C++ tools and a Windows SDK.
 
 ```
 build.cmd
@@ -39,6 +43,8 @@ Then run `RemeySnap.exe`. Autostart can also be set with `RemeySnap.exe --instal
 
 ## Tests
 
-`python tests\e2e.py <output folder>` (needs Pillow). It sends real key presses and covers all monitors while it runs, so leave the PC alone during the test.
+`python tests\e2e.py <output folder>` (needs Python 3.11+ and Pillow). It sends real key presses and covers all monitors while it runs, so leave the PC alone during the test.
+
+See also [RemeySearch](https://github.com/RemusZapodeanu/RemeySearch), my replacement for Windows Search.
 
 made by Remey
