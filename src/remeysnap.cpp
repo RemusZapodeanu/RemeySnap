@@ -28,6 +28,8 @@ const int kBorderPx = 2;
 const int kMinSelection = 3;  // smaller than this in both directions is a stray click
 const int kMaxScreens = 16;
 const BYTE kVeilAlpha = 112;  // black at this opacity matches the darkened copy made in GrabScreen
+const BYTE kFirstAlpha = 30;  // the dimming is on screen at once at this opacity...
+const int kFadeMs = 100;      // ...and eases the rest of the way over this long
 
 const int kHotkeySnip = 1;
 const int kHotkeyEscape = 2;
@@ -269,6 +271,24 @@ RECT RectBetween(POINT a, POINT b) {
     return r;
 }
 
+// Started after the capture: reading the screen back stalls the compositor, so a fade alongside it would jump.
+// Its own thread, so that the overlay is drawn meanwhile.
+DWORD WINAPI FadeVeil(void *) {
+    LARGE_INTEGER frequency, start, now;
+    QueryPerformanceFrequency(&frequency);
+    QueryPerformanceCounter(&start);
+    for (;;) {
+        DwmFlush();  // one step per frame on screen
+        QueryPerformanceCounter(&now);
+        const float t = (now.QuadPart - start.QuadPart) * 1000.0f / frequency.QuadPart / kFadeMs;
+        if (t >= 1) break;
+        const float alpha = kFirstAlpha + (kVeilAlpha - kFirstAlpha) * t * (2 - t);
+        SetLayeredWindowAttributes(g_veil, 0, static_cast<BYTE>(alpha), LWA_ALPHA);
+    }
+    SetLayeredWindowAttributes(g_veil, 0, kVeilAlpha, LWA_ALPHA);
+    return 0;
+}
+
 void StartSnip() {
     if (g_active) return;
     g_previousForeground = GetForegroundWindow();
@@ -284,6 +304,7 @@ void StartSnip() {
     // Dim at once, then capture underneath: the veil is invisible to screen capture and never takes focus.
     if (g_veil) {
         SetVeilClickThrough(true);
+        SetLayeredWindowAttributes(g_veil, 0, kFirstAlpha, LWA_ALPHA);
         SetWindowPos(g_veil, HWND_TOPMOST, origin.x, origin.y, g_width, g_height, SWP_SHOWWINDOW | SWP_NOACTIVATE);
         UpdateWindow(g_veil);
         GdiFlush();
@@ -295,6 +316,8 @@ void StartSnip() {
         MessageBeep(MB_ICONWARNING);
         return;
     }
+    const HANDLE fade = g_veil ? CreateThread(nullptr, 0, FadeVeil, nullptr, 0, nullptr) : nullptr;
+    if (g_veil && !fade) SetLayeredWindowAttributes(g_veil, 0, kVeilAlpha, LWA_ALPHA);
     for (int i = 0; i < g_screenCount; i++) DrawWatermark(g_screens[i]);
 
     SetRectEmpty(&g_selection);
@@ -309,6 +332,10 @@ void StartSnip() {
     InvalidateRect(g_window, nullptr, FALSE);
     UpdateWindow(g_window);
     GdiFlush();
+    if (fade) {  // the overlay takes over at the same darkness
+        WaitForSingleObject(fade, INFINITE);
+        CloseHandle(fade);
+    }
     cloak = FALSE;
     DwmSetWindowAttribute(g_window, DWMWA_CLOAK, &cloak, sizeof cloak);
     if (g_veil) {

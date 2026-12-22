@@ -8,7 +8,7 @@ It was slowest exactly when my CPU was busy and I needed a quick screenshot. Rem
 
 ## Why it's an upgrade
 
-- **Instant response.** The screens typically dim in 8-25 ms, and the frozen frame is typically ready in 85-170 ms, idle or under heavy CPU load.
+- **Instant response.** The screens start dimming within 25 ms and ease to black, and the frozen frame is typically ready in 180-290 ms (the fade included), idle or under heavy CPU load.
 - **Featherweight footprint.** About 4 MB of private memory while resident. The Snipping Tool used about 119 MB while open on the same PC.
 - **Tiny, dependency-free binary.** One ~255 KB exe. No runtime, no installer, no Store, no bloat.
 - **Zero idle overhead.** 0% CPU while it waits in the tray.
