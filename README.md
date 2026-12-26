@@ -1,10 +1,10 @@
-# RemeySnap
+# QuickSnap
 
 **The Windows Snipping Tool kept lagging on me, so I made a lightweight upgrade.**
 
-It was slowest exactly when my CPU was busy and I needed a quick screenshot. RemeySnap is what I use instead: a blazing-fast, ultra-lightweight, native C++ / Win32 tool engineered to do one thing exceptionally well: grab any region of your screen *instantly*, even when your CPU is maxed out.
+It was slowest exactly when my CPU was busy and I needed a quick screenshot. QuickSnap is what I use instead: a blazing-fast, ultra-lightweight, native C++ / Win32 tool engineered to do one thing exceptionally well: grab any region of your screen *instantly*, even when your CPU is maxed out.
 
-**[Download the latest release](https://github.com/RemusZapodeanu/RemeySnap/releases/latest)**
+**[Download the latest release](https://github.com/RemusZapodeanu/QuickSnap/releases/latest)**
 
 ## Why it's an upgrade
 
@@ -39,12 +39,12 @@ The interface is in Romanian. On keyboard layouts where AltGr+S types a letter (
 build.cmd
 ```
 
-Then run `RemeySnap.exe`. Autostart can also be set with `RemeySnap.exe --install` and removed with `--uninstall`.
+Then run `QuickSnap.exe`. Autostart can also be set with `QuickSnap.exe --install` and removed with `--uninstall`.
 
 ## Tests
 
 `python tests\e2e.py <output folder>` (needs Python 3.11+ and Pillow). It sends real key presses and covers all monitors while it runs, so leave the PC alone during the test.
 
-See also [RemeySearch](https://github.com/RemusZapodeanu/RemeySearch), my replacement for Windows Search.
+Part of [RemeyTools](https://github.com/RemusZapodeanu/RemeyTools), together with [Searchy](https://github.com/RemusZapodeanu/Searchy) and [Vitals](https://github.com/RemusZapodeanu/Vitals).
 
 made by Remey

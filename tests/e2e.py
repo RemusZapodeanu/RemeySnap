@@ -1,4 +1,4 @@
-"""End-to-end test of RemeySnap.exe on the real desktop. Usage: python -E -P e2e.py <output folder>
+"""End-to-end test of QuickSnap.exe on the real desktop. Usage: python -E -P e2e.py <output folder>
 
 Sends the real Ctrl+Alt+S hotkey, drives the overlay with window messages, checks screen pixels
 and clipboard contents, measures latency (idle and with every core busy) and looks for leaks.
@@ -19,7 +19,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageGrab  # noqa: E402
 from pattern import TILE_H, TILE_W, colour  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-EXE = os.path.join(ROOT, "RemeySnap.exe")
+EXE = os.path.join(ROOT, "QuickSnap.exe")
 
 user32 = ctypes.WinDLL("user32", use_last_error=True)
 kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
@@ -145,7 +145,7 @@ dim_times = []
 
 def hotkey(hwnd):
     """Presses Ctrl+Alt+S; returns milliseconds until the overlay is painted, or None."""
-    veil = FindWindow("RemeySnapVeil", None)
+    veil = FindWindow("QuickSnapVeil", None)
     key(0x11)
     key(0x12)
     start = time.perf_counter()
@@ -189,7 +189,7 @@ def up(h, p):
 
 def drag_during_dimming(hwnd, a, b):
     """Real button press while only the veil is up, then release once the overlay is there."""
-    veil = FindWindow("RemeySnapVeil", None)
+    veil = FindWindow("QuickSnapVeil", None)
     before = SequenceNumber()
     user32.SetCursorPos(a[0] + VX, a[1] + VY)
     time.sleep(0.2)
@@ -333,8 +333,8 @@ def summary(times):
 
 def main(out):
     os.makedirs(out, exist_ok=True)
-    if FindWindow("RemeySnap", None):
-        sys.exit("RemeySnap is already running; quit it first (RemeySnap.exe --quit).")
+    if FindWindow("QuickSnap", None):
+        sys.exit("QuickSnap is already running; quit it first (QuickSnap.exe --quit).")
     cursor = wintypes.POINT()
     user32.GetCursorPos(ctypes.byref(cursor))
     saved = save_clipboard()
@@ -344,8 +344,8 @@ def main(out):
     try:
         assert pattern.stdout.readline().strip() == "ready"
         app = subprocess.Popen([EXE, "--startup"])
-        check("window created", wait_for(lambda: FindWindow("RemeySnap", None)))
-        hwnd = FindWindow("RemeySnap", None)
+        check("window created", wait_for(lambda: FindWindow("QuickSnap", None)))
+        hwnd = FindWindow("QuickSnap", None)
         time.sleep(0.8)
         check("test pattern is what the screen shows", screen_diff(grab(), PATTERN, False) is None,
               str(screen_diff(grab(), PATTERN, False)))

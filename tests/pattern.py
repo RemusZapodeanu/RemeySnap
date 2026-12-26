@@ -15,7 +15,7 @@ def colour(i, j):
 if __name__ == "__main__":
     vx, vy, vw, vh = (user32.GetSystemMetrics(n) for n in (76, 77, 78, 79))
     root = tk.Tk()
-    root.title("RemeySnapTestPattern")
+    root.title("QuickSnapTestPattern")
     root.overrideredirect(True)
     root.maxsize(vw, vh)
     canvas = tk.Canvas(root, width=vw, height=vh, highlightthickness=0, bd=0)

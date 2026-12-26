@@ -1,4 +1,4 @@
-// RemeySnap: a tiny resident region-screenshot tool.
+// QuickSnap: a tiny resident region-screenshot tool.
 // Ctrl+Alt+S freezes and dims the screens, drag to select, release to copy. Esc or right click cancels.
 #define WIN32_LEAN_AND_MEAN
 #define SECURITY_WIN32
@@ -20,8 +20,8 @@ using std::min;
 
 namespace {
 
-const wchar_t kName[] = L"RemeySnap";
-const wchar_t kVeilClass[] = L"RemeySnapVeil";
+const wchar_t kName[] = L"QuickSnap";
+const wchar_t kVeilClass[] = L"QuickSnapVeil";
 const wchar_t kWatermark[] = L"made by Remey";
 const COLORREF kBorderColor = RGB(0, 174, 255);
 const int kBorderPx = 2;
@@ -458,9 +458,9 @@ DWORD RunSchtasks(const wchar_t *arguments) {
     return code;
 }
 
-bool IsAutostartEnabled() { return RunSchtasks(L"/query /tn RemeySnap") == 0; }
+bool IsAutostartEnabled() { return RunSchtasks(L"/query /tn QuickSnap") == 0; }
 
-bool DisableAutostart() { return RunSchtasks(L"/delete /tn RemeySnap /f") == 0; }
+bool DisableAutostart() { return RunSchtasks(L"/delete /tn QuickSnap /f") == 0; }
 
 void XmlEscape(const wchar_t *in, wchar_t *out, size_t capacity) {
     size_t used = 0;
@@ -489,7 +489,7 @@ bool EnableAutostart() {
         xml, _TRUNCATE,
         L"<?xml version=\"1.0\" encoding=\"UTF-16\"?>\r\n"
         L"<Task version=\"1.2\" xmlns=\"http://schemas.microsoft.com/windows/2004/02/mit/task\">\r\n"
-        L"<RegistrationInfo><Description>RemeySnap (Ctrl+Alt+S)</Description></RegistrationInfo>\r\n"
+        L"<RegistrationInfo><Description>QuickSnap (Ctrl+Alt+S)</Description></RegistrationInfo>\r\n"
         L"<Triggers><LogonTrigger><Enabled>true</Enabled><UserId>%s</UserId></LogonTrigger></Triggers>\r\n"
         L"<Principals><Principal id=\"Author\"><UserId>%s</UserId><LogonType>InteractiveToken</LogonType>"
         L"<RunLevel>LeastPrivilege</RunLevel></Principal></Principals>\r\n"
@@ -515,7 +515,7 @@ bool EnableAutostart() {
     bool ok = false;
     if (saved) {
         wchar_t arguments[MAX_PATH + 64];
-        _snwprintf_s(arguments, _TRUNCATE, L"/create /tn RemeySnap /xml \"%s\" /f", path);
+        _snwprintf_s(arguments, _TRUNCATE, L"/create /tn QuickSnap /xml \"%s\" /f", path);
         ok = RunSchtasks(arguments) == 0;
     }
     DeleteFileW(path);
@@ -539,7 +539,7 @@ void AddTrayIcon() {
     data.hIcon = static_cast<HICON>(LoadImageW(g_instance, MAKEINTRESOURCEW(IDI_APP), IMAGE_ICON,
                                                GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON),
                                                LR_SHARED));
-    wcscpy_s(data.szTip, L"RemeySnap (Ctrl+Alt+S)");
+    wcscpy_s(data.szTip, L"QuickSnap (Ctrl+Alt+S)");
     Shell_NotifyIconW(NIM_ADD, &data);
 }
 
@@ -770,7 +770,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
     if (wcscmp(argument, L"--uninstall") == 0) return DisableAutostart() ? 0 : 1;
 
     const bool quit = wcscmp(argument, L"--quit") == 0;
-    HANDLE single = CreateMutexW(nullptr, FALSE, L"Local\\RemeySnap.single");
+    HANDLE single = CreateMutexW(nullptr, FALSE, L"Local\\QuickSnap.single");
     if (GetLastError() == ERROR_ALREADY_EXISTS) {
         HWND running = FindWindowW(kName, nullptr);
         if (running) PostMessageW(running, quit ? WM_QUIT_REQUEST : WM_ALREADY_RUNNING, 0, 0);
